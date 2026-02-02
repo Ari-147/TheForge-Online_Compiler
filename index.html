@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TheForge - Online Code Editor</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  </head>
+
+  <body data-theme="dark">
+    <nav class="navbar">
+      <div class="nav-container">
+        <div class="logo">
+          <span class="logo-icon">&#60;/&#62;</span>
+          <span class="logo-text">TheForge</span>
+        </div>
+        <ul class="nav-links">
+          <li><a href="#home" class="nav-link active">Home</a></li>
+          <li><a href="#compiler" class="nav-link">Compiler</a></li>
+          <li><a href="#contact" class="nav-link">Contact</a></li>
+        </ul>
+        <div class="nav-controls">
+          <button
+            class="btn-theme"
+            onclick="toggleTheme()"
+            title="Toggle Theme"
+          >
+            <span class="theme-icon">🌙</span>
+          </button>
+          <div class="auth-buttons">
+            <button class="btn-login" onclick="showLoginModal()">Login</button>
+            <button class="btn-signup" onclick="showSignupModal()">
+              Sign Up
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div id="shortcutsModal" class="modal">
+      <div class="modal-content shortcuts-modal">
+        <span class="close" onclick="closeShortcutsModal()">&times;</span>
+        <h2>⌨️ Keyboard Shortcuts</h2>
+        <div class="shortcuts-grid">
+          <div class="shortcut-item">
+            <kbd>Ctrl</kbd> + <kbd>S</kbd>
+            <span>Save Current File</span>
+          </div>
+          <div class="shortcut-item">
+            <kbd>Ctrl</kbd> + <kbd>Enter</kbd>
+            <span>Run Project</span>
+          </div>
+          <div class="shortcut-item">
+            <kbd>Ctrl</kbd> + <kbd>K</kbd>
+            <span>Show Shortcuts</span>
+          </div>
+          <div class="shortcut-item">
+            <kbd>Ctrl</kbd> + <kbd>N</kbd>
+            <span>New Project</span>
+          </div>
+          <div class="shortcut-item">
+            <kbd>Ctrl</kbd> + <kbd>E</kbd>
+            <span>Export Project</span>
+          </div>
+          <div class="shortcut-item">
+            <kbd>Ctrl</kbd> + <kbd>B</kbd>
+            <span>Format Code</span>
+          </div>
+          <div class="shortcut-item">
+            <kbd>Ctrl</kbd> + <kbd>L</kbd>
+            <span>Toggle Theme</span>
+          </div>
+          <div class="shortcut-item">
+            <kbd>Ctrl</kbd> + <kbd>/</kbd>
+            <span>Toggle Comment</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="snippetsModal" class="modal">
+      <div class="modal-content snippets-modal">
+        <span class="close" onclick="closeSnippetsModal()">&times;</span>
+        <h2>📚 Code Snippets Library</h2>
+        <div class="snippets-categories">
+          <button
+            class="snippet-category active"
+            onclick="filterSnippets('html')"
+          >
+            HTML
+          </button>
+          <button class="snippet-category" onclick="filterSnippets('css')">
+            CSS
+          </button>
+          <button
+            class="snippet-category"
+            onclick="filterSnippets('javascript')"
+          >
+            JavaScript
+          </button>
+        </div>
+        <div class="snippets-list" id="snippetsList"></div>
+      </div>
+    </div>
+
+    <div id="loginModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeLoginModal()">&times;</span>
+        <h2>Welcome Back!</h2>
+        <form class="auth-form" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <input
+              type="email"
+              id="loginEmail"
+              placeholder="Email Address"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <input
+              type="password"
+              id="loginPassword"
+              placeholder="Password"
+              required
+            />
+          </div>
+          <button type="submit" class="submit-btn">Login</button>
+          <p class="auth-switch">
+            Don't have an account?
+            <a href="#" onclick="switchToSignup()">Sign Up</a>
+          </p>
+        </form>
+      </div>
+    </div>
+
+    <div id="signupModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeSignupModal()">&times;</span>
+        <h2>Create Account</h2>
+        <form class="auth-form" onsubmit="handleSignup(event)">
+          <div class="form-group">
+            <input
+              type="text"
+              id="signupName"
+              placeholder="Full Name"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <input
+              type="email"
+              id="signupEmail"
+              placeholder="Email Address"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <input
+              type="password"
+              id="signupPassword"
+              placeholder="Password"
+              required
+            />
+          </div>
+          <button type="submit" class="submit-btn">Sign Up</button>
+          <p class="auth-switch">
+            Already have an account?
+            <a href="#" onclick="switchToLogin()">Login</a>
+          </p>
+        </form>
+      </div>
+    </div>
+
+    <section id="home" class="home-section">
+      <div class="container">
+        <div class="hero-wrapper">
+          <div class="hero-content">
+            <h1 class="hero-title">Compile Your Code Online</h1>
+            <p class="hero-subtitle">
+              Professional multi-language compiler with project management and
+              integrated console
+            </p>
+            <div class="hero-stats">
+              <div class="stat-item">
+                <span class="stat-number">6+</span>
+                <span class="stat-label">Languages</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-number">∞</span>
+                <span class="stat-label">Projects</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-number">100%</span>
+                <span class="stat-label">Free</span>
+              </div>
+            </div>
+            <button class="cta-button" onclick="scrollToCompiler()">
+              Start Coding Now →
+            </button>
+          </div>
+          <div class="hero-visual">
+            <div class="code-preview">
+              <div class="code-preview-header">
+                <div class="window-controls">
+                  <span class="control red"></span>
+                  <span class="control yellow"></span>
+                  <span class="control green"></span>
+                </div>
+                <span class="file-name">example.js</span>
+              </div>
+              <div class="code-preview-body">
+                <pre><code><span class="code-keyword">function</span> <span class="code-function">createAwesome</span>() {
+  <span class="code-keyword">const</span> <span class="code-variable">project</span> = <span class="code-string">"TheForge"</span>;
+  <span class="code-variable">console</span>.<span class="code-function">log</span>(<span class="code-string">`Building with ${project}`</span>);
+  <span class="code-keyword">return</span> <span class="code-variable">success</span>;
+}</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">🚀</div>
+            <h3>Fast Compilation</h3>
+            <p>Quick and efficient code execution with instant feedback</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📁</div>
+            <h3>Project Management</h3>
+            <p>Organize multiple files in projects like a real IDE</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🖥️</div>
+            <h3>Integrated Console</h3>
+            <p>Built-in console with command execution capabilities</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🎨</div>
+            <h3>Syntax Highlighting</h3>
+            <p>Beautiful code colors for better readability</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">💾</div>
+            <h3>Export Projects</h3>
+            <p>Download your projects as ZIP files</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">⌨️</div>
+            <h3>Keyboard Shortcuts</h3>
+            <p>Work faster with powerful shortcuts</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">✍</div>
+            <h3>6 Languages</h3>
+            <p>HTML, CSS, JS, Java, Python, and C++</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3>Real-time Preview</h3>
+            <p>See your changes instantly with live preview</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="compiler" class="compiler-section">
+      <div class="container-full">
+        <div class="compiler-layout">
+          <div class="sidebar">
+            <div class="sidebar-header">
+              <h3>My Projects</h3>
+              <button
+                class="btn-new-project"
+                onclick="createNewProject()"
+                title="Ctrl+N"
+              >
+                +
+              </button>
+            </div>
+            <div id="projectsList" class="projects-list"></div>
+          </div>
+
+          <div class="main-editor">
+            <div class="editor-top">
+              <div class="files-tabs" id="filesTabs"></div>
+              <div class="editor-actions">
+                <button
+                  class="btn-icon"
+                  onclick="showSnippetsModal()"
+                  title="Code Snippets"
+                >
+                  📚
+                </button>
+                <button
+                  class="btn-icon"
+                  onclick="formatCode()"
+                  title="Format Code (Ctrl+B)"
+                >
+                  ✨
+                </button>
+                <button
+                  class="btn-icon"
+                  onclick="exportProject()"
+                  title="Export Project (Ctrl+E)"
+                >
+                  💾
+                </button>
+                <button
+                  class="btn-icon"
+                  onclick="showShortcutsModal()"
+                  title="Shortcuts (Ctrl+K)"
+                >
+                  ⌨️
+                </button>
+                <button class="btn-add-file" onclick="addNewFile()">
+                  + Add File
+                </button>
+                <button
+                  class="btn-run"
+                  onclick="runProject()"
+                  title="Ctrl+Enter"
+                >
+                  ▶ Run
+                </button>
+              </div>
+            </div>
+
+            <div class="editor-wrapper">
+              <div class="code-editor">
+                <div class="editor-line-numbers" id="lineNumbers"></div>
+                <textarea
+                  id="codeInput"
+                  class="code-textarea"
+                  placeholder="Start coding..."
+                  spellcheck="false"
+                ></textarea>
+                <pre
+                  id="codeHighlight"
+                  class="code-highlight"
+                ><code id="highlightedCode" class="language-javascript"></code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="output-panel">
+            <div class="panel-tabs">
+              <button class="panel-tab active" onclick="switchPanel('output')">
+                Output
+              </button>
+              <button class="panel-tab" onclick="switchPanel('console')">
+                Console
+              </button>
+            </div>
+
+            <div id="outputArea" class="panel-content active">
+              <div class="output-header">
+                <h3>Output</h3>
+                <button class="btn-clear-output" onclick="clearOutput()">
+                  Clear
+                </button>
+              </div>
+              <div id="output" class="output-display">
+                <p class="output-placeholder">
+                  Run your project to see the output...
+                </p>
+              </div>
+            </div>
+
+            <div id="consoleArea" class="panel-content">
+              <div class="console-header">
+                <h3>Interactive Console</h3>
+                <button class="btn-clear-output" onclick="clearConsole()">
+                  Clear
+                </button>
+              </div>
+              <div id="consoleOutput" class="console-display"></div>
+              <div class="console-input-area">
+                <span class="console-prompt">></span>
+                <input
+                  type="text"
+                  id="consoleInput"
+                  class="console-input"
+                  placeholder="Type command and press Enter..."
+                  onkeydown="handleConsoleInput(event)"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="contact-section">
+      <div class="container">
+        <h2 class="section-title">Meet the Developers</h2>
+
+        <div class="developers-grid">
+          <div class="developer-card">
+            <div class="developer-avatar">
+              <img
+                src="https://api.dicebear.com/7.x/avataaars/svg?seed=MuhammadAli"
+                alt="Muhammad Ali"
+                class="avatar-image"
+              />
+            </div>
+            <h3 class="developer-name">Muhammad Ali</h3>
+            <p class="developer-role">Frontend Developer</p>
+            <p class="developer-bio">
+              Passionate about creating beautiful and functional user
+              interfaces. Specializes in HTML, CSS, and JavaScript with a focus
+              on user experience.
+            </p>
+            <div class="developer-socials">
+              <a
+                href="https://github.com/ari-147"
+                class="social-link"
+                target="_blank"
+                title="GitHub"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path
+                    d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"
+                  />
+                </svg>
+                GitHub
+              </a>
+              <a
+                href="https://discord.com/UwDrmbCj"
+                class="social-link"
+                target="_blank"
+                title="Discord"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path
+                    d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515a.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0a12.64 12.64 0 0 0-.617-1.25a.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057a19.9 19.9 0 0 0 5.993 3.03a.078.078 0 0 0 .084-.028a14.09 14.09 0 0 0 1.226-1.994a.076.076 0 0 0-.041-.106a13.107 13.107 0 0 1-1.872-.892a.077.077 0 0 1-.008-.128a10.2 10.2 0 0 0 .372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127a12.299 12.299 0 0 1-1.873.892a.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028a19.839 19.839 0 0 0 6.002-3.03a.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"
+                  />
+                </svg>
+                Discord
+              </a>
+              <a
+                href="https://wa.me/1234567890"
+                class="social-link"
+                target="_blank"
+                title="WhatsApp"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path
+                    d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"
+                  />
+                </svg>
+                WhatsApp
+              </a>
+              <a
+                href="mailto:ali147ch@gmail.com"
+                class="social-link"
+                title="Email"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path
+                    d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"
+                  />
+                </svg>
+                Email
+              </a>
+            </div>
+          </div>
+
+          <div class="developer-card">
+            <div class="developer-avatar">
+              <img
+                src="https://api.dicebear.com/7.x/avataaars/svg?seed=SaimCh"
+                alt="Saim Ch"
+                class="avatar-image"
+              />
+            </div>
+            <h3 class="developer-name">Saim Ch</h3>
+            <p class="developer-role">Backend Developer</p>
+            <p class="developer-bio">
+              Expert in server-side development and API integration. Works with
+              multiple programming languages and frameworks to build robust
+              backend systems.
+            </p>
+            <div class="developer-socials">
+              <a
+                href="https://github.com/Saim-Chaudhary"
+                class="social-link"
+                target="_blank"
+                title="GitHub"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path
+                    d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"
+                  />
+                </svg>
+                GitHub
+              </a>
+              <a
+                href="https://discord.com/users/SaimCh"
+                class="social-link"
+                target="_blank"
+                title="Discord"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path
+                    d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515a.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0a12.64 12.64 0 0 0-.617-1.25a.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057a19.9 19.9 0 0 0 5.993 3.03a.078.078 0 0 0 .084-.028a14.09 14.09 0 0 0 1.226-1.994a.076.076 0 0 0-.041-.106a13.107 13.107 0 0 1-1.872-.892a.077.077 0 0 1-.008-.128a10.2 10.2 0 0 0 .372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127a12.299 12.299 0 0 1-1.873.892a.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028a19.839 19.839 0 0 0 6.002-3.03a.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"
+                  />
+                </svg>
+                Discord
+              </a>
+              <a
+                href="https://wa.me/9876543210"
+                class="social-link"
+                target="_blank"
+                title="WhatsApp"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path
+                    d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"
+                  />
+                </svg>
+                WhatsApp
+              </a>
+              <a
+                href="mailto:saimch183@proton.me"
+                class="social-link"
+                title="Email"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path
+                    d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"
+                  />
+                </svg>
+                Email
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="container">
+        <p>&copy; 2025 TheForge. All rights reserved.</p>
+        <p>Created for Web Technologies Course</p>
+        <p>Submitted to Ms Samra Firdos</p>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
